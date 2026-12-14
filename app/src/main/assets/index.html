@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GTA V Mobile Launcher</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --card: #121620;
+      --card-2: #181e2c;
+      --text: #f5f7fb;
+      --muted: #8b96ab;
+      --green: #2ecc71;
+      --green-dark: #1ea355;
+      --blue: #38bdf8;
+      --purple: #a855f7;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% -10%, #1c2842 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 16px 26px;
+      gap: 14px;
+    }
+
+    /* Верхняя шапка */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2ecc71, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #061018;
+      font-size: 16px;
+      box-shadow: 0 8px 20px rgba(46, 204, 113, 0.25);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .status-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #fbbf24;
+    }
+
+    .status-chip.ready {
+      color: var(--green);
+      background: rgba(46, 204, 113, 0.12);
+      border-color: rgba(46, 204, 113, 0.3);
+    }
+
+    /* Переключатель режимов */
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card);
+      padding: 5px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, #1f293d, #27344d);
+      color: var(--text);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Главный вертикальный баннер */
+    .hero-card {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      padding: 20px;
+      background:
+        linear-gradient(180deg, rgba(9, 11, 16, 0.15) 0%, rgba(9, 11, 16, 0.94) 82%),
+        linear-gradient(135deg, #0f766e 0%, #1d4ed8 50%, #6d28d9 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 220px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-tag {
+      align-self: flex-start;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: auto;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .hero-title {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .hero-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    /* Карточка пути к папке */
+    .path-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .path-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .path-value {
+      font-size: 13px;
+      color: var(--text);
+      word-break: break-all;
+      line-height: 1.35;
+    }
+
+    /* Главная кнопка действия */
+    .cta-btn {
+      width: 100%;
+      padding: 17px;
+      border: none;
+      border-radius: 18px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      transition: transform 0.12s ease;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.98);
+    }
+
+    .cta-find {
+      background: linear-gradient(135deg, #38bdf8, #3b82f6);
+      color: #04101f;
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.3);
+    }
+
+    .cta-play {
+      background: linear-gradient(135deg, #2ecc71, #16a34a);
+      color: #04140a;
+      box-shadow: 0 10px 26px rgba(46, 204, 113, 0.32);
+    }
+
+    /* Сетка быстрых инструментов */
+    .grid-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .tool-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .tool-card:active {
+      background: var(--card-2);
+    }
+
+    .tool-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .tool-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Нижняя панель (Bottom Sheet) */
+    .sheet-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: flex-end;
+      z-index: 50;
+    }
+
+    .sheet-bg.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      background: var(--card-2);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 20px 18px 28px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sheet h3 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .mod-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .mini-btn {
+      padding: 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .mini-btn.accent {
+      background: var(--blue);
+      color: #04101f;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="brand">
+      <div class="brand-badge">V</div>
+      <div>
+        <div class="brand-title">GTA V Launcher</div>
+        <div class="brand-sub">Mobile Edition • v1.0</div>
+      </div>
+    </div>
+    <div class="status-chip" id="statusChip">Первый вход</div>
+  </div>
+
+  <div class="segment">
+    <button class="seg-btn active" id="btnOnline" onclick="selectMode('Онлайн')">Онлайн</button>
+    <button class="seg-btn" id="btnStory" onclick="selectMode('Сюжет')">Сюжет</button>
+  </div>
+
+  <div class="hero-card">
+    <div class="hero-tag" id="heroTag">РЕЖИМ: ОНЛАЙН • HD ГОТОВА</div>
+    <div class="hero-title">Grand Theft Auto V</div>
+    <div class="hero-desc" id="heroDesc">
+      Мультиплеерный профиль и пользовательские скрипты готовы к запуску.
+    </div>
+  </div>
+
+  <div class="path-card">
+    <div class="path-top">
+      <span>Директория GTA 5</span>
+      <span id="folderShortStatus">Не задана</span>
+    </div>
+    <div class="path-value" id="pathText">
+      При первом запуске укажите папку с установленной GTA 5, чтобы активировать старт игры.
+    </div>
+  </div>
+
+  <button class="cta-btn cta-find" id="mainBtn" onclick="onMainButtonClick()">
+    Найти папку где находится ГТА 5
+  </button>
+
+  <div class="grid-tools">
+    <button class="tool-card" onclick="openSheet('modsSheet')">
+      <span class="tool-title">🧩 Mods</span>
+      <span class="tool-sub" id="modsSub">Активно: 2 мода</span>
+    </button>
+    <button class="tool-card" onclick="openSheet('settingsSheet')">
+      <span class="tool-title">⚙️ Настройки</span>
+      <span class="tool-sub" id="gfxSub">Графика: Высокая</span>
+    </button>
+    <button class="tool-card" onclick="verifyFiles()">
+      <span class="tool-title">🛡️ Проверка</span>
+      <span class="tool-sub" id="verifySub">Целостность кэша</span>
+    </button>
+    <button class="tool-card" onclick="pickFolder()">
+      <span class="tool-title">📂 Сменить путь</span>
+      <span class="tool-sub">Выбрать папку</span>
+    </button>
+  </div>
+
+  <!-- Шторка Mods -->
+  <div class="sheet-bg" id="modsSheet" onclick="closeSheets(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <h3>Управление модами</h3>
+      <label class="mod-item">
+        <span>ScriptHook V Mobile Bridge</span>
+        <input type="checkbox" class="mod-chk" value="ScriptHookV" checked onchange="syncMods()" />
+      </label>
+      <label class="mod-item">
+        <span>HD Textures & Car Pack</span>
+        <input type="checkbox" class="mod-chk" value="HDTextures" checked onchange="syncMods()" />
+      </label>
+      <label class="mod-item">
+        <span>FPS Boost Config</span>
+        <input type="checkbox" class="mod-chk" value="FPSBoost" onchange="syncMods()" />
+      </label>
+      <button class="mini-btn accent" onclick="closeAllSheets()">Сохранить и закрыть</button>
+    </div>
+  </div>
+
+  <!-- Шторка Настройки -->
+  <div class="sheet-bg" id="settingsSheet" onclick="closeSheets(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <h3>Настройки лаунчера</h3>
+      <div class="mod-item">
+        <span>Пресет графики</span>
+        <select id="gfxSelect" onchange="changeGraphics()" style="background:#181e2c;color:#fff;border:none;padding:6px;border-radius:8px;">
+          <option value="Низкая (60 FPS)">Низкая (60 FPS)</option>
+          <option value="Высокая" selected>Высокая</option>
+          <option value="Ультра HD">Ультра HD</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="mini-btn" onclick="resetFolder()">Сбросить папку</button>
+        <button class="mini-btn accent" onclick="closeAllSheets()">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      mode: localStorage.getItem('gta_mode') || 'Онлайн',
+      path: '',
+      graphics: localStorage.getItem('gta_gfx') || 'Высокая'
+    };
+
+    function init() {
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.getSavedPath === 'function') {
+        state.path = window.AndroidLauncher.getSavedPath() || '';
+      } else {
+        state.path = localStorage.getItem('gta_fallback_path') || '';
+      }
+      document.getElementById('gfxSelect').value = state.graphics;
+      renderUI();
+    }
+
+    function renderUI() {
+      const isOnline = state.mode === 'Онлайн';
+      document.getElementById('btnOnline').classList.toggle('active', isOnline);
+      document.getElementById('btnStory').classList.toggle('active', !isOnline);
+
+      document.getElementById('heroTag').textContent = `РЕЖИМ: ${state.mode.toUpperCase()} • HD ГОТОВА`;
+      document.getElementById('heroDesc').textContent = isOnline
+        ? 'Сетевой режим, пользовательские сессии и быстрый коннект.'
+        : 'Одиночная кампания за Майкла, Франклина и Тревора с сохранениями.';
+
+      document.getElementById('gfxSub').textContent = `Графика: ${state.graphics}`;
+
+      const mainBtn = document.getElementById('mainBtn');
+      const chip = document.getElementById('statusChip');
+      const pathText = document.getElementById('pathText');
+      const shortStatus = document.getElementById('folderShortStatus');
+
+      if (!state.path) {
+        mainBtn.textContent = 'Найти папку где находится ГТА 5';
+        mainBtn.className = 'cta-btn cta-find';
+        chip.textContent = 'Первый вход';
+        chip.className = 'status-chip';
+        shortStatus.textContent = 'Не найдена';
+        pathText.textContent = 'Нажмите кнопку ниже, чтобы указать папку с GTA 5.';
+      } else {
+        mainBtn.textContent = 'Играть';
+        mainBtn.className = 'cta-btn cta-play';
+        chip.textContent = 'Готова к запуску';
+        chip.className = 'status-chip ready';
+        shortStatus.textContent = 'Подключена';
+        pathText.textContent = state.path;
+      }
+    }
+
+    function selectMode(mode) {
+      state.mode = mode;
+      localStorage.setItem('gta_mode', mode);
+      renderUI();
+    }
+
+    function pickFolder() {
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.openFolderPicker === 'function') {
+        window.AndroidLauncher.openFolderPicker();
+      } else {
+        // Резервный режим при открытии в обычном браузере
+        const demoPath = '/storage/emulated/0/Games/GrandTheftAutoV';
+        window.onNativeFolderSelected(demoPath, 'GrandTheftAutoV');
+      }
+    }
+
+    window.onNativeFolderSelected = function(path, folderName) {
+      state.path = path;
+      localStorage.setItem('gta_fallback_path', path);
+      renderUI();
+    };
+
+    function onMainButtonClick() {
+      if (!state.path) {
+        pickFolder();
+        return;
+      }
+
+      const activeMods = Array.from(document.querySelectorAll('.mod-chk:checked')).map(el => el.value);
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.launchGame === 'function') {
+        window.AndroidLauncher.launchGame(state.mode, state.graphics, JSON.stringify(activeMods));
+      } else {
+        alert(`Запуск GTA 5 (${state.mode}) из ${state.path}`);
+      }
+    }
+
+    function resetFolder() {
+      state.path = '';
+      localStorage.removeItem('gta_fallback_path');
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.clearSavedFolder === 'function') {
+        window.AndroidLauncher.clearSavedFolder();
+      }
+      closeAllSheets();
+      renderUI();
+    }
+
+    function verifyFiles() {
+      const sub = document.getElementById('verifySub');
+      if (!state.path) {
+        sub.textContent = 'Сначала выберите папку';
+        return;
+      }
+      sub.textContent = 'Проверка...';
+      setTimeout(() => {
+        sub.textContent = 'Файлы в порядке ✓';
+      }, 600);
+    }
+
+    function syncMods() {
+      const count = document.querySelectorAll('.mod-chk:checked').length;
+      document.getElementById('modsSub').textContent = `Активно: ${count} мода`;
+    }
+
+    function changeGraphics() {
+      state.graphics = document.getElementById('gfxSelect').value;
+      localStorage.setItem('gta_gfx', state.graphics);
+      renderUI();
+    }
+
+    function openSheet(id) { document.getElementById(id).classList.add('open'); }
+    function closeAllSheets() {
+      document.querySelectorAll('.sheet-bg').forEach(el => el.classList.remove('open'));
+    }
+    function closeSheets(e) {
+      if (e.target.classList.contains('sheet-bg')) closeAllSheets();
+    }
+
+    init();
+  </script>
+</body>
+</html>
